@@ -4,154 +4,112 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="page_title_credits">OpenRouter — Credits</title>
+  <link rel="stylesheet" href="tokens.css" />
   <script src="i18n.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    :root {
-      --primary: #7c5af5;
-      --border: #e4e4eb;
-      --text: #18181b;
-      --text-muted: #71718a;
-      --surface: #ffffff;
-      --bg: #f5f5f8;
-      --radius: 10px;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 14px;
-      background: var(--bg);
-      color: var(--text);
+      font-family: var(--font-family-secondary);
+      font-size: var(--size-16);
+      line-height: var(--line-height-20-8);
+      background: var(--background-secondary-2);
+      color: var(--text-primary);
       min-height: 100dvh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
+      padding: var(--spacing-s);
     }
+
+    button, input { font: inherit; color: inherit; }
+    :focus-visible { outline: var(--border-width-2) solid var(--stroke-brand); outline-offset: 2px; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 40px 36px;
+      background: var(--surface-primary);
+      padding: var(--spacing-md);
       width: 100%;
-      max-width: 420px;
-      box-shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.06);
+      max-width: 488px;
     }
 
-    .logo {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 12px;
+    .logo { display: block; width: 112px; height: 40px; margin-bottom: var(--spacing-s); }
+    .logo img { display: block; width: 112px; height: 40px; }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 112px;
+      height: 40px;
+      background: var(--background-primary-invert);
     }
 
-    #lang-toggle { margin-bottom: 20px; }
-
-    .lang-toggle { display: flex; gap: 4px; }
-
+    #lang-toggle { margin-bottom: var(--spacing-s); }
+    .lang-toggle { display: flex; gap: var(--spacing-2xs); }
     .lang-toggle button {
-      background: none;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-size: 11px;
-      font-weight: 600;
+      width: 40px;
+      padding: var(--spacing-4xs) var(--spacing-3xs);
+      background: transparent;
+      border: var(--border-width-2) solid var(--stroke-primary);
+      font-weight: var(--font-weight-bold);
+      line-height: var(--line-height-16);
       cursor: pointer;
-      color: var(--text-muted);
-      transition: background .12s, color .12s, border-color .12s;
-      font-family: inherit;
     }
-
-    .lang-toggle button:hover { border-color: var(--primary); color: var(--primary); }
-    .lang-toggle button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .lang-toggle button.active { background: var(--background-secondary-1); border-color: var(--background-secondary-1); }
 
     h1 {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -.3px;
-      margin-bottom: 8px;
+      font-size: var(--size-18);
+      line-height: var(--line-height-24-3);
+      font-weight: var(--font-weight-bold);
+      margin-bottom: var(--spacing-3xs);
     }
 
     .subtitle {
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.6;
-      margin-bottom: 28px;
+      color: var(--text-tertiary);
+      margin-bottom: var(--spacing-s);
     }
 
-    .status {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
+    .status { color: var(--text-tertiary); margin-bottom: var(--spacing-xs); }
 
     .error {
-      font-size: 13px;
-      color: #c53030;
-      margin-top: 8px;
+      color: var(--text-primary);
+      margin-top: var(--spacing-3xs);
+      border-left: var(--border-width-4) solid var(--stroke-brand);
+      padding-left: var(--spacing-3xs);
     }
 
     .row {
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      padding: var(--spacing-2xs) 0;
+      border-bottom: var(--border-width-1) solid var(--stroke-light);
     }
-
     .row:last-child { border-bottom: none; }
 
-    .row-label {
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: .02em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-    }
-
-    .row-value {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .row-value.large {
-      font-size: 28px;
-      color: var(--primary);
-    }
+    .row-label { font-size: var(--size-14); color: var(--text-tertiary); }
+    .row-value { font-size: var(--size-18); line-height: var(--line-height-24-3); font-weight: var(--font-weight-bold); }
+    .row-value.large { font-size: 28px; line-height: 1.2; }
 
     .spinner {
       display: inline-block;
       width: 18px;
       height: 18px;
-      border: 2px solid var(--border);
-      border-top-color: var(--primary);
+      border: var(--border-width-2) solid var(--stroke-light);
+      border-top-color: var(--stroke-brand);
       border-radius: 50%;
       animation: spin .7s linear infinite;
       vertical-align: middle;
-      margin-right: 8px;
+      margin-right: var(--spacing-3xs);
     }
-
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .no-key {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    .no-key a {
-      color: var(--primary);
-      text-decoration: none;
-    }
-
-    .no-key a:hover { text-decoration: underline; }
+    .no-key { color: var(--text-tertiary); }
+    .no-key a { color: var(--text-primary); font-weight: var(--font-weight-bold); text-decoration-color: var(--stroke-brand); text-underline-offset: 2px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="logo" data-i18n="logo_chat">OpenRouter Chat</div>
+    <span class="logo-badge logo"><img src="assets/looplab-logo.svg" width="112" height="40" alt="looplab" /></span>
     <div id="lang-toggle"></div>
     <h1 data-i18n="credits_title">Credits</h1>
     <p class="subtitle" data-i18n="credits_subtitle">Current balance and usage for the API key in the URL.</p>

@@ -8,14 +8,14 @@ const API_KEY = params.get('key') ?? '';
 if (!API_KEY) {
   document.body.innerHTML = `
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
-                height:100dvh;gap:16px;font-family:system-ui,sans-serif;color:#444;padding:24px;text-align:center">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7c5af5" stroke-width="1.5">
+                height:100dvh;gap:16px;font-family:var(--font-family-secondary);color:#131313;padding:24px;text-align:center">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fa6623" stroke-width="1.5">
         <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
       </svg>
       <h2 style="font-size:18px;font-weight:600">${I18n.t('app_no_key_title')}</h2>
       <p style="font-size:14px;max-width:360px;line-height:1.6">
         ${I18n.t('app_no_key_body')}<br><br>
-        <code style="background:#f4f4f8;padding:4px 8px;border-radius:4px;font-size:13px">?key=YOUR_OPENROUTER_API_KEY</code>
+        <code style="background:#f5f1ec;padding:4px 8px;font-size:13px">?key=YOUR_OPENROUTER_API_KEY</code>
       </p>
     </div>`;
   throw new Error('No API key — stopping init.');
@@ -93,6 +93,40 @@ document.querySelectorAll('.tab').forEach(btn =>
 
 const initialTab = params.get('tab');
 if (initialTab && document.getElementById(`panel-${initialTab}`)) activateTab(initialTab);
+
+// ─── Aspect ratio chips ────────────────────────────────────────────────────────
+// Ratio chips pick a landscape ratio (or none = model default; click again to
+// clear). The orientation chips flip it to portrait where that makes sense.
+// The result is written to the hidden #gen-aspect input read on submit.
+
+const ROTATABLE = new Set(['4:3', '3:2', '16:9']);
+let aspectRatio = null;
+let aspectOrient = 'landscape';
+
+function renderAspect() {
+  document.querySelectorAll('#gen-ratio-chips [data-ratio]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.ratio === aspectRatio)));
+  const canRotate = ROTATABLE.has(aspectRatio);
+  document.querySelectorAll('#gen-orient-chips [data-orient]').forEach(b => {
+    b.disabled = !canRotate;
+    b.setAttribute('aria-pressed', String(canRotate && b.dataset.orient === aspectOrient));
+  });
+  const value = !aspectRatio ? ''
+    : canRotate && aspectOrient === 'portrait' ? aspectRatio.split(':').reverse().join(':')
+    : aspectRatio;
+  document.getElementById('gen-aspect').value = value;
+}
+
+document.querySelectorAll('#gen-ratio-chips [data-ratio]').forEach(b =>
+  b.addEventListener('click', () => {
+    aspectRatio = aspectRatio === b.dataset.ratio ? null : b.dataset.ratio;
+    renderAspect();
+  })
+);
+document.querySelectorAll('#gen-orient-chips [data-orient]').forEach(b =>
+  b.addEventListener('click', () => { aspectOrient = b.dataset.orient; renderAspect(); })
+);
+renderAspect();
 
 // ─── Model loading ─────────────────────────────────────────────────────────────
 

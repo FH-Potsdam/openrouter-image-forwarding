@@ -1,0 +1,77 @@
+/* Design tokens — mirrored 1:1 from the Figma variables of the
+   "ImageAI-Dashboard" file. Keep names in sync with Figma
+   (collection/name → --collection-name). */
+
+:root {
+  /* text */
+  --text-primary: #131313;
+  --text-tertiary: #13131399;
+  --text-empty: #13131366;
+  --text-black: #000000;
+  --text-primary-invert: #ffffff;
+  --text-empty-invert: #ffffff66;
+
+  /* surface */
+  --surface-primary: #ffffff;
+  --surface-primary-invert: #131313;
+  --surface-tertiary-3: #fa6623;
+  --surface-black: #000000;
+
+  /* background */
+  --background-primary: #ffffff;
+  --background-primary-invert: #073b35;
+  --background-secondary-1: #d3eefb;
+  --background-secondary-2: #f5f1ec;
+
+  /* stroke */
+  --stroke-primary: #131313;
+  --stroke-light: #13131333;
+  --stroke-brand: #fa6623;
+  --stroke-primary-invert: #ffffff;
+
+  /* icons */
+  --icon-primary: #131313;
+  --icon-primary-invert: #ffffff;
+  --icon-black: #000000;
+
+  /* interactive */
+  --interactive-disabled: #13131366;
+
+  /* spacing */
+  --spacing-0: 0;
+  --spacing-4xs: 4px;
+  --spacing-3xs: 8px;
+  --spacing-10: 10px;
+  --spacing-2xs: 12px;
+  --spacing-xs: 16px;
+  --spacing-s: 24px;
+  --spacing-sm: 32px;
+  --spacing-md: 40px;
+  --spacing-2xl: 72px;
+  --spacing-3xl: 80px;
+
+  /* border */
+  --border-width-1: 1px;
+  --border-width-2: 2px;
+  --border-width-4: 4px;
+  --radius-none: 0;
+
+  /* typography */
+  --font-family-secondary: 'FHP Sun', 'FHPSun', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-weight-regular: 400;
+  --font-weight-bold: 700;
+  --size-14: 14px;
+  --size-16: 16px;
+  --size-18: 18px;
+  --line-height-14: 14px;
+  --line-height-16: 16px;
+  --line-height-19-2: 19.2px;
+  --line-height-20-8: 20.8px;
+  --line-height-24-3: 24.3px;
+  --letter-spacing-0: 0;
+
+  /* component sizes used throughout the Figma screens */
+  --control-h: 48px;
+  --sidebar-w: 244px;
+  --input-col-w: 488px;
+}

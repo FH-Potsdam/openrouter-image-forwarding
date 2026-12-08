@@ -6,472 +6,35 @@
   <title data-i18n="page_title_chat">Chat AI</title>
   <link rel="stylesheet" href="style.css" />
   <script src="i18n.js"></script>
-  <style>
-    /* Chat-specific styles */
-
-    input[type="number"] {
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 10px;
-      font: inherit;
-      font-size: 13px;
-      color: var(--text);
-      outline: none;
-      transition: border-color .15s;
-      width: 100%;
-    }
-    input[type="number"]:focus { border-color: var(--primary); }
-    input[type="number"]::-webkit-inner-spin-button { opacity: .5; }
-
-    .range-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .range-row input[type="range"] {
-      flex: 1;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-    .range-val {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      min-width: 36px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .settings-btn-row {
-      display: flex;
-      gap: 8px;
-    }
-    .settings-btn-row .btn-secondary {
-      flex: 1;
-    }
-
-    /* Chat column */
-    .chat-col {
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--main-bg);
-      min-height: 0;
-    }
-
-    .chat-header {
-      flex-shrink: 0;
-      display: flex;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-      position: relative;
-    }
-
-    .btn-danger-outline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color .12s, color .12s, background .12s;
-    }
-    .btn-danger-outline:hover { border-color: #c53030; color: #c53030; background: #fff5f5; }
-
-    .btn-download {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color .12s, color .12s;
-    }
-    .btn-download:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
-    .btn-download:disabled { opacity: .4; cursor: not-allowed; }
-    .btn-download svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-    .btn-toggle {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: transparent;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: border-color .12s, color .12s, background .12s;
-    }
-    .btn-toggle:hover { border-color: var(--primary); color: var(--primary); }
-    .btn-toggle svg { width: 14px; height: 14px; flex-shrink: 0; }
-    .btn-toggle[hidden] { display: none; }
-    .btn-toggle.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
-    .btn-toggle .icon-speech-on { display: none; }
-    .btn-toggle.active .icon-speech-off { display: none; }
-    .btn-toggle.active .icon-speech-on { display: block; }
-
-    .download-menu {
-      position: absolute;
-      top: calc(100% + 4px);
-      right: 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-      min-width: 160px;
-      z-index: 20;
-      display: none;
-    }
-    .download-menu.open { display: block; }
-    .download-menu button {
-      display: block;
-      width: 100%;
-      padding: 9px 12px;
-      background: transparent;
-      border: none;
-      font: inherit;
-      font-size: 13px;
-      color: var(--text);
-      text-align: left;
-      cursor: pointer;
-    }
-    .download-menu button:hover { background: var(--main-bg); color: var(--primary); }
-    .download-menu button + button { border-top: 1px solid var(--border); }
-
-    .messages {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 0;
-    }
-
-    /* Bubbles */
-    .message {
-      display: flex;
-      max-width: 76%;
-    }
-    .message.user      { align-self: flex-end; }
-    .message.assistant { align-self: flex-start; }
-    .message.error     { align-self: stretch; max-width: 100%; }
-
-    .message-bubble {
-      padding: 10px 14px;
-      font-size: 13px;
-      line-height: 1.65;
-      word-break: break-word;
-    }
-    .message.user .message-bubble {
-      background: var(--primary);
-      color: #fff;
-      border-radius: 12px 12px 2px 12px;
-      white-space: pre-wrap;
-    }
-    .message.assistant .message-bubble {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 12px 12px 12px 2px;
-      box-shadow: var(--shadow);
-    }
-    .message.error .message-bubble {
-      background: #fff5f5;
-      border: 1px solid #feb2b2;
-      color: #c53030;
-      border-radius: var(--radius-sm);
-      width: 100%;
-    }
-
-    /* Markdown content styles */
-    .message.assistant .message-bubble > *:first-child { margin-top: 0; }
-    .message.assistant .message-bubble > *:last-child  { margin-bottom: 0; }
-
-    .message.assistant .message-bubble p   { margin: 0 0 .6em; }
-    .message.assistant .message-bubble h1,
-    .message.assistant .message-bubble h2,
-    .message.assistant .message-bubble h3,
-    .message.assistant .message-bubble h4  {
-      font-weight: 600;
-      line-height: 1.3;
-      margin: .9em 0 .4em;
-    }
-    .message.assistant .message-bubble h1 { font-size: 1.25em; }
-    .message.assistant .message-bubble h2 { font-size: 1.1em; }
-    .message.assistant .message-bubble h3 { font-size: 1em; }
-
-    .message.assistant .message-bubble ul,
-    .message.assistant .message-bubble ol  { margin: .4em 0 .4em 1.4em; padding: 0; }
-    .message.assistant .message-bubble li  { margin: .15em 0; }
-
-    .message.assistant .message-bubble code {
-      font-family: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
-      font-size: .85em;
-      background: rgba(0,0,0,.06);
-      border-radius: 4px;
-      padding: .1em .35em;
-    }
-    .message.assistant .message-bubble pre {
-      background: #1e1e2e;
-      color: #cdd6f4;
-      border-radius: 8px;
-      padding: 12px 14px;
-      overflow-x: auto;
-      margin: .5em 0;
-      font-size: .82em;
-      line-height: 1.55;
-    }
-    .message.assistant .message-bubble pre code {
-      background: none;
-      padding: 0;
-      font-size: inherit;
-      color: inherit;
-      border-radius: 0;
-    }
-
-    .message.assistant .message-bubble blockquote {
-      border-left: 3px solid var(--primary);
-      margin: .5em 0;
-      padding: .2em .75em;
-      color: var(--text-muted);
-    }
-    .message.assistant .message-bubble blockquote p { margin: 0; }
-
-    .message.assistant .message-bubble hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: .75em 0;
-    }
-
-    .message.assistant .message-bubble a {
-      color: var(--primary);
-      text-decoration: underline;
-    }
-
-    .message.assistant .message-bubble table {
-      border-collapse: collapse;
-      font-size: .9em;
-      margin: .5em 0;
-      width: 100%;
-    }
-    .message.assistant .message-bubble th,
-    .message.assistant .message-bubble td {
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      text-align: left;
-    }
-    .message.assistant .message-bubble th { background: rgba(0,0,0,.04); font-weight: 600; }
-
-    /* Typing indicator */
-    .typing-dots {
-      display: flex;
-      gap: 4px;
-      align-items: center;
-      padding: 2px 0;
-    }
-    .typing-dots span {
-      width: 6px;
-      height: 6px;
-      background: var(--text-hint);
-      border-radius: 50%;
-      animation: bounce .9s ease-in-out infinite;
-    }
-    .typing-dots span:nth-child(2) { animation-delay: .15s; }
-    .typing-dots span:nth-child(3) { animation-delay: .30s; }
-    @keyframes bounce {
-      0%, 60%, 100% { transform: translateY(0); }
-      30% { transform: translateY(-5px); }
-    }
-
-    /* Input area */
-    .chat-input-area {
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .chat-input-row {
-      display: flex;
-      gap: 10px;
-      align-items: flex-end;
-    }
-    #chat-input {
-      flex: 1;
-      resize: none;
-      min-height: 38px;
-      max-height: 160px;
-      overflow-y: auto;
-      line-height: 1.5;
-    }
-    .chat-input-hint {
-      font-size: 11px;
-      color: var(--text-hint);
-    }
-
-    /* ─── Sidebar chat list ─────────────────────────────────────────────────── */
-
-    .sidebar { overflow: hidden; }
-
-    .sidebar-top {
-      flex-shrink: 0;
-      border-bottom: 1px solid #1d1d24;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding: 0 6px 8px;
-    }
-    .sidebar-top .logo {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 6px;
-      padding: 16px 10px 6px;
-      border-bottom: none;
-    }
-    .sidebar-top .logo-mark { height: 23px; max-width: 92px; }
-    .sidebar-top .logo-label { font-size: 14px; }
-
-    .btn-new-chat {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      padding: 8px 10px;
-      background: rgba(255,255,255,.07);
-      border: 1px solid rgba(255,255,255,.1);
-      border-radius: var(--radius-sm);
-      color: var(--sidebar-fg);
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background .12s, color .12s;
-      text-align: left;
-    }
-    .btn-new-chat:hover { background: rgba(255,255,255,.13); color: #fff; }
-    .btn-new-chat svg { width: 14px; height: 14px; flex-shrink: 0; }
-
-    .chat-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-height: 0;
-    }
-
-    .chat-item {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 8px 10px;
-      border-radius: var(--radius-sm);
-      background: transparent;
-      color: var(--sidebar-fg);
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: left;
-      border: none;
-      width: 100%;
-      overflow: hidden;
-      transition: background .12s, color .12s;
-    }
-    .chat-item:hover  { background: var(--sidebar-hover-bg); color: var(--sidebar-active-fg); }
-    .chat-item.active { background: var(--sidebar-active-bg); color: var(--sidebar-active-fg); }
-
-    .chat-item-title {
-      flex: 1;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .chat-item-del {
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 18px;
-      height: 18px;
-      padding: 0;
-      background: transparent;
-      border: none;
-      border-radius: 3px;
-      color: var(--sidebar-fg);
-      cursor: pointer;
-      opacity: 0;
-      transition: opacity .12s, background .12s;
-    }
-    .chat-item:hover .chat-item-del { opacity: .55; }
-    .chat-item-del:hover { opacity: 1 !important; background: rgba(255,255,255,.15); color: #fff; }
-    .chat-item-del svg { width: 11px; height: 11px; }
-
-    .sidebar-bottom {
-      flex-shrink: 0;
-      border-top: 1px solid #1d1d24;
-      padding: 6px;
-    }
-
-    @media (max-width: 860px) {
-      .sidebar-top { padding: 0 4px 6px; }
-      .sidebar-top .logo { display: none; }
-      .btn-new-chat { padding: 10px; justify-content: center; }
-      .btn-new-chat span { display: none; }
-      .btn-new-chat svg { width: 16px; height: 16px; }
-      .chat-list { display: none; }
-    }
-  </style>
 </head>
 <body>
 <div id="app">
 
   <!-- Sidebar -->
   <aside class="sidebar">
-    <div class="sidebar-top">
-      <div class="logo">
-        <img class="logo-mark" src="/assets/image-ai-logo.svg" alt="Image AI logo" />
-        <span class="logo-label" data-i18n="logo_chat_app">Chat AI</span>
+    <a class="logo" href="#" aria-label="looplab">
+      <img class="logo-mark" src="assets/looplab-logo.svg" width="112" height="40" alt="looplab" />
+    </a>
+    <div class="sidebar-nav">
+      <div class="sidebar-sections">
+        <div class="sidebar-section">
+          <label class="sidebar-title" for="tool-switch" data-i18n="nav_tools">Tools</label>
+          <span class="select-wrap">
+            <select id="tool-switch">
+              <option value="image.html" data-i18n="logo_image">Image AI</option>
+              <option value="chat.html" selected data-i18n="logo_chat_app">Chat AI</option>
+            </select>
+          </span>
+        </div>
+        <div class="sidebar-section">
+          <h2 class="sidebar-title" data-i18n="nav_recent">Recent</h2>
+          <button class="btn-new-chat" id="btn-new-chat">
+            <span data-i18n="chat_new_chat">New chat</span>
+            <span class="ic-sq"><img src="assets/icons/new-chat.svg" width="16" height="16" alt="" /></span>
+          </button>
+          <div class="chat-list" id="chat-list"></div>
+        </div>
       </div>
-      <button class="btn-new-chat" id="btn-new-chat">
-        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
-          <path d="M10 4v12M4 10h12"/>
-        </svg>
-        <span data-i18n="chat_new_chat">New chat</span>
-      </button>
-    </div>
-    <div class="chat-list" id="chat-list"></div>
-    <div class="sidebar-bottom">
       <div id="lang-toggle"></div>
     </div>
   </aside>
@@ -486,9 +49,9 @@
 
           <div class="field">
             <label for="chat-model" data-i18n="chat_model_label">Model</label>
-            <select id="chat-model" disabled>
+            <span class="select-wrap"><select id="chat-model" disabled>
               <option data-i18n="loading_models">Loading models…</option>
-            </select>
+            </select></span>
           </div>
 
           <details class="advanced-toggle" open>
@@ -503,19 +66,19 @@
               </div>
               <div class="field">
                 <label for="chat-system-role" data-i18n="chat_system_role_label">Role</label>
-                <textarea id="chat-system-role" rows="3"
+                <textarea id="chat-system-role" 
                   data-i18n-placeholder="chat_system_role_placeholder"
                   placeholder="You are a helpful assistant."></textarea>
               </div>
               <div class="field">
                 <label for="chat-system-tonality" data-i18n="chat_system_tonality_label">Tonality</label>
-                <textarea id="chat-system-tonality" rows="3"
+                <textarea id="chat-system-tonality" 
                   data-i18n-placeholder="chat_system_tonality_placeholder"
                   placeholder="Friendly, concise, and professional."></textarea>
               </div>
               <div class="field">
                 <label for="chat-system-task" data-i18n="chat_system_task_label">Task</label>
-                <textarea id="chat-system-task" rows="3"
+                <textarea id="chat-system-task" 
                   data-i18n-placeholder="chat_system_task_placeholder"
                   placeholder="Answer the user's questions as accurately as possible."></textarea>
               </div>
@@ -615,9 +178,9 @@
             <div class="advanced-body">
               <div class="field">
                 <label for="chat-speech-voice" data-i18n="chat_speech_voice_label">Voice</label>
-                <select id="chat-speech-voice">
+                <span class="select-wrap"><select id="chat-speech-voice">
                   <option value="" data-i18n="chat_speech_voice_default">System default</option>
-                </select>
+                </select></span>
               </div>
               <div class="field">
                 <label for="chat-speech-rate" data-i18n="chat_speech_rate_label">Rate</label>
@@ -636,6 +199,8 @@
             </div>
           </details>
 
+          <button type="button" class="btn-secondary btn-block" id="btn-clear" data-i18n="chat_clear">Delete this conversation</button>
+
           <div class="settings-btn-row">
             <button type="button" class="btn-secondary" id="btn-export-settings" data-i18n="chat_export_settings">Export settings</button>
             <button type="button" class="btn-secondary" id="btn-import-settings" data-i18n="chat_import_settings">Import settings</button>
@@ -649,8 +214,7 @@
       <div class="chat-col">
 
         <div class="chat-header">
-          <button type="button" class="btn-danger-outline" id="btn-clear" data-i18n="chat_clear">Clear conversation</button>
-          <button type="button" class="btn-toggle" id="btn-speech" aria-pressed="false" data-i18n-aria-label="chat_speech_aria" aria-label="Read responses aloud">
+          <button type="button" class="btn-secondary btn-toggle" id="btn-speech" aria-pressed="false" data-i18n-aria-label="chat_speech_aria" aria-label="Read responses aloud">
             <svg class="icon-speech-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M3 8v4h3l4 3V5L6 8H3z" stroke-linejoin="round"/>
               <path d="M13 8l4 4m0-4l-4 4" stroke-linecap="round"/>
@@ -661,7 +225,7 @@
             </svg>
             <span data-i18n="chat_speech_label">Speech</span>
           </button>
-          <button type="button" class="btn-download" id="btn-download" data-i18n-aria-label="chat_download" aria-haspopup="true" aria-expanded="false">
+          <button type="button" class="btn-secondary btn-download" id="btn-download" data-i18n-aria-label="chat_download" aria-haspopup="true" aria-expanded="false">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
               <path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
@@ -687,7 +251,10 @@
               autocomplete="off"
               spellcheck="true"
             ></textarea>
-            <button type="button" class="btn-primary" id="btn-send" data-i18n="chat_send">Send</button>
+            <button type="button" class="btn-primary btn-send" id="btn-send">
+              <span data-i18n="chat_send">Send</span>
+              <img src="assets/icons/arrow-up.svg" width="24" height="24" alt="" />
+            </button>
           </div>
           <span class="chat-input-hint" data-i18n="chat_input_hint">⌘↵ or Ctrl↵ to send</span>
         </div>
@@ -702,6 +269,7 @@
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 <script src="config.js"></script>
 <script src="privacy-modal.js"></script>
+<script src="nav.js"></script>
 <script src="chat.js"></script>
 </body>
 </html>

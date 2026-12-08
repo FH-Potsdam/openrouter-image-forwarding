@@ -8,15 +8,15 @@ const API_KEY   = new URLSearchParams(location.search).get('key') ?? '';
 if (!API_KEY) {
   document.body.innerHTML = `
     <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
-                height:100dvh;gap:16px;font-family:system-ui,sans-serif;color:#444;
+                height:100dvh;gap:16px;font-family:var(--font-family-secondary);color:#131313;
                 padding:24px;text-align:center">
-      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#7c5af5" stroke-width="1.5">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fa6623" stroke-width="1.5">
         <circle cx="12" cy="12" r="10"/><path d="M12 8v4m0 4h.01"/>
       </svg>
       <h2 style="font-size:18px;font-weight:600;margin:0">${I18n.t('chat_no_key_title')}</h2>
       <p style="font-size:14px;max-width:380px;line-height:1.7;margin:0">
         ${I18n.t('chat_no_key_body')}<br>
-        <code style="background:#f4f4f8;padding:3px 8px;border-radius:4px;font-size:12px">?key=sk-or-…</code>
+        <code style="background:#f5f1ec;padding:3px 8px;font-size:12px">?key=sk-or-…</code>
       </p>
     </div>`;
   throw new Error('No API key — halting init.');
