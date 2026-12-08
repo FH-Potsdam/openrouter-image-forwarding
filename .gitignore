@@ -142,3 +142,9 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 .DS_Store
+
+# Python test environment
+.venv/
+__pycache__/
+.pytest_cache/
+tests/e2e/.server-*.log

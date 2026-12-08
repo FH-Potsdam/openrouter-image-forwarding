@@ -1,0 +1,6 @@
+# Python packages for the browser test suite (tests/e2e).
+# Install with: python3 setup_tests.py   (or: pip install -r requirements.txt)
+playwright==1.65.3
+pytest==9.2.0
+pytest-playwright==0.10.0
+python-dotenv==1.2.4

@@ -64,6 +64,7 @@ const FALLBACK_MODELS = [
   { id: 'mistralai/mistral-large',           name: 'Mistral Large' },
 ];
 
+// `preferred` may be a single id or a list tried in order (first match wins).
 function fillSelect(el, models, preferred) {
   const groups = {};
   for (const m of models) {
@@ -83,8 +84,10 @@ function fillSelect(el, models, preferred) {
     }
     el.appendChild(og);
   }
-  const hit = el.querySelector(`option[value="${preferred}"]`);
-  if (hit) hit.selected = true;
+  for (const id of [].concat(preferred)) {
+    const hit = [...el.options].find(o => o.value === id);
+    if (hit) { hit.selected = true; break; }
+  }
   el.disabled = false;
 }
 
@@ -99,7 +102,8 @@ fillSelect(modelSelect, FALLBACK_MODELS, 'openai/gpt-4o');
       m.architecture?.output_modalities?.includes('text') &&
       !m.architecture?.output_modalities?.includes('image')
     );
-    if (textModels.length) fillSelect(modelSelect, textModels, 'openai/gpt-4o');
+    // Keep a model the user already picked from the fallback list.
+    if (textModels.length) fillSelect(modelSelect, textModels, [modelSelect.value, 'openai/gpt-4o']);
   } catch {
     // keep fallback list
   }

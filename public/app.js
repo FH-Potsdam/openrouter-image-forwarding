@@ -154,6 +154,7 @@ const FALLBACK = {
   ],
 };
 
+// `preferred` may be a single id or a list tried in order (first match wins).
 function fillSelect(selectEl, models, preferred) {
   const groups = {};
   for (const m of models) {
@@ -172,9 +173,9 @@ function fillSelect(selectEl, models, preferred) {
     }
     selectEl.appendChild(og);
   }
-  if (preferred) {
-    const opt = selectEl.querySelector(`option[value="${preferred}"]`);
-    if (opt) opt.selected = true;
+  for (const id of [].concat(preferred ?? [])) {
+    const opt = [...selectEl.options].find(o => o.value === id);
+    if (opt) { opt.selected = true; break; }
   }
   selectEl.disabled = false;
 }
@@ -198,9 +199,14 @@ fillSelect(document.getElementById('ip-model'),   FALLBACK.text,      'openai/gp
       !m.architecture?.output_modalities?.includes('image')
     );
 
-    if (imageOut.length) fillSelect(document.getElementById('gen-model'), imageOut, 'google/gemini-2.0-flash-001');
-    if (imageIn.length)  fillSelect(document.getElementById('i2p-model'), imageIn,  'openai/gpt-4o');
-    if (textOnly.length) fillSelect(document.getElementById('ip-model'),  textOnly, 'openai/gpt-4o');
+    // Keep a model the user already picked from the fallback list.
+    const refill = (id, models, preferred) => {
+      const el = document.getElementById(id);
+      fillSelect(el, models, [el.value, preferred]);
+    };
+    if (imageOut.length) refill('gen-model', imageOut, 'google/gemini-2.0-flash-001');
+    if (imageIn.length)  refill('i2p-model', imageIn,  'openai/gpt-4o');
+    if (textOnly.length) refill('ip-model',  textOnly, 'openai/gpt-4o');
   } catch (err) {
     console.warn('Model fetch failed, using fallbacks:', err.message);
   }
@@ -292,7 +298,10 @@ function setLoading(el, msg) {
 }
 
 function setError(el, msg) {
-  el.innerHTML = `<div class="error-card">${msg}</div>`;
+  const card = document.createElement('div');
+  card.className = 'error-card';
+  card.textContent = msg; // messages can come from the API — never parse as HTML
+  el.replaceChildren(card);
 }
 
 function extractError(status, body) {
@@ -351,14 +360,14 @@ function addImageCard(resultEl, { dataUrl, prompt, model, aspect, referenceUrl }
   const card = document.createElement('div');
   card.className = 'image-card';
   card.innerHTML = `
-    <img src="${dataUrl}" alt="Generated image" />
+    <img src="${escHtml(dataUrl)}" alt="Generated image" />
     <div class="image-card-meta">
       <p class="meta-prompt">${escHtml(prompt)}</p>
       <div class="meta-params">${tags}</div>
     </div>
     <div class="image-card-footer">
       <button type="button" class="btn-secondary btn-use-ref">${I18n.t('app_use_as_ref')}</button>
-      <a href="${dataUrl}" download="generated.${ext}" class="btn-secondary">${I18n.t('app_download')}</a>
+      <a href="${escHtml(dataUrl)}" download="generated.${ext}" class="btn-secondary">${I18n.t('app_download')}</a>
     </div>`;
 
   card.querySelector('.btn-use-ref').addEventListener('click', function () {

@@ -118,6 +118,11 @@ magnific-forwarding/
     ├── privacy-modal.js   # Privacy/data-protection modal (shown on every session start)
     ├── style.css          # Shared styles
     └── assets/            # Static images (e.g. logo)
+requirements.txt       # Python packages for the browser tests
+setup_tests.py         # One-step test environment setup
+tests/
+    ├── server/            # Node test runner: server.js against a mock OpenRouter
+    └── e2e/               # Playwright (Python): browser tests, mocked and live
 ```
 
 ## How the API key works
@@ -191,6 +196,40 @@ HTTP error codes from OpenRouter are forwarded to the browser. The frontend maps
 ## Model loading
 
 On startup the frontend fetches `/api/models` and populates the model selector, grouping models by provider. While the request is in flight a curated fallback list of seven popular models is shown so the user can start chatting immediately. If the fetch fails, the fallback list remains.
+
+## Testing
+
+There are two test suites:
+
+| Suite | Tooling | What it covers |
+|-------|---------|----------------|
+| `tests/server/` | Node's built-in test runner | `server.js` started as a child process against a mock OpenRouter: auth header handling, request forwarding for every route, SSE passthrough, image resizing, invalid images, 413, upstream errors, unreachable upstream |
+| `tests/e2e/` | Playwright + pytest (Python) | The real UI in Chromium, driving `server.js` against a mock OpenRouter (`mock_openrouter.py`): key page, privacy modal, language toggle, tool switching, chat (streaming, markdown, system prompt, parameters, history sidebar, downloads, settings import/export, errors) and image tools (generation, aspect ratios, reference images, image-to-prompt, improve prompt), plus the credits page |
+| `tests/e2e/test_live.py` | same, marked `live` | The same flows against the real OpenRouter API, using `OPENROUTER_API_KEY` from `.env` |
+
+### Setup (once)
+
+```bash
+python3 setup_tests.py        # or: npm run setup:test
+```
+
+The script is safe to re-run (`--recreate` rebuilds `.venv` from scratch). It checks for Node.js 18+, runs `npm install`, creates the Python virtualenv in `.venv`, installs `requirements.txt` into it, downloads Playwright's Chromium, and creates `.env` from `.env.example` if missing.
+
+For the live tests, put a key in `.env` (see `.env.example`). It is only read by the tests; the server itself still takes keys from the URL.
+
+### Running
+
+```bash
+npm test               # server tests (no network)
+npm run test:e2e       # browser tests against the mock API (no credits used)
+npm run test:live      # browser tests against the real API (uses a few cents of credit)
+npm run test:all       # everything
+LIVE_IMAGE=1 npm run test:live   # also run live image generation (more expensive)
+```
+
+Pass extra pytest options directly, e.g. `.venv/bin/pytest -k chat --headed`. Live models can be changed with `LIVE_TEXT_MODEL` (default `openai/gpt-4o-mini`) and `LIVE_IMAGE_MODEL` (default `google/gemini-2.5-flash-image`). The browser tests need internet access for `chat.html`'s CDN scripts (marked, DOMPurify).
+
+The server reads `OPENROUTER_BASE_URL` (default `https://openrouter.ai/api/v1`); the tests use it to point the server at the mock.
 
 ## License
 

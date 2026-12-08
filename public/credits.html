@@ -123,6 +123,8 @@
     const params = new URLSearchParams(window.location.search);
     const key = params.get('key');
     const content = document.getElementById('content');
+    // Values from the API are untrusted — escape before inserting as HTML.
+    const esc = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     if (!key) {
       content.innerHTML = `<p class="no-key">${I18n.t('credits_no_key')} <a href="key.html">${I18n.t('credits_enter_key')}</a>.</p>`;
@@ -146,10 +148,10 @@
           const fmtReset = v => v ?? I18n.t('credits_never');
 
           const rows = [
-            [I18n.t('credits_row_label'),       d.label ?? '—',                false],
+            [I18n.t('credits_row_label'),       esc(d.label ?? '—'),           false],
             [I18n.t('credits_row_limit'),        fmtLimit(d.limit),             false],
             [I18n.t('credits_row_limit_remaining'), fmtLimit(d.limit_remaining), true],
-            [I18n.t('credits_row_limit_reset'),  fmtReset(d.limit_reset),       false],
+            [I18n.t('credits_row_limit_reset'),  esc(fmtReset(d.limit_reset)),  false],
             [I18n.t('credits_row_usage'),        fmt(d.usage),                  false],
             [I18n.t('credits_row_usage_today'),  fmt(d.usage_daily),            false],
             [I18n.t('credits_row_usage_week'),   fmt(d.usage_weekly),           false],
@@ -170,7 +172,7 @@
         })
         .catch(err => {
           const msg = err?.error?.message ?? err?.message ?? JSON.stringify(err);
-          content.innerHTML = '<p class="error">Error: ' + msg + '</p>';
+          content.innerHTML = '<p class="error">Error: ' + esc(msg) + '</p>';
         });
     }
   </script>

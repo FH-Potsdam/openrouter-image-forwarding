@@ -7,7 +7,8 @@ import { dirname, join } from 'path';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const app = express();
-const BASE = 'https://openrouter.ai/api/v1';
+// Upstream API base; overridable so tests can point the proxy at a mock server.
+const BASE = process.env.OPENROUTER_BASE_URL || 'https://openrouter.ai/api/v1';
 
 app.use(cors());
 app.use(express.json({ limit: '20mb' })); // base64 images
@@ -29,18 +30,34 @@ function orHeaders(key) {
 
 // Resize a base64 data URL image so its longest edge is ≤ maxDimension.
 // HTTPS URLs are passed through unchanged.
+// Throws an InvalidImageError when the input is missing or cannot be decoded.
+class InvalidImageError extends Error {}
+
 async function resizeBase64Image(dataUrl, maxDimension = 1024) {
+  if (typeof dataUrl !== 'string' || !dataUrl)
+    throw new InvalidImageError('No image provided.');
   const match = dataUrl.match(/^data:image\/(\w+);base64,(.+)$/s);
   if (!match) return dataUrl;
   const buffer = Buffer.from(match[2], 'base64');
-  const img = sharp(buffer);
-  const { width, height } = await img.metadata();
-  if (width <= maxDimension && height <= maxDimension) return dataUrl;
-  const resized = await img
-    .resize(maxDimension, maxDimension, { fit: 'inside', withoutEnlargement: true })
-    .jpeg({ quality: 85 })
-    .toBuffer();
-  return `data:image/jpeg;base64,${resized.toString('base64')}`;
+  try {
+    const img = sharp(buffer);
+    const { width, height } = await img.metadata();
+    if (width <= maxDimension && height <= maxDimension) return dataUrl;
+    const resized = await img
+      .resize(maxDimension, maxDimension, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 85 })
+      .toBuffer();
+    return `data:image/jpeg;base64,${resized.toString('base64')}`;
+  } catch {
+    throw new InvalidImageError('The image could not be read. Please use a valid image file.');
+  }
+}
+
+// Sends a 400 for an InvalidImageError; returns false for anything else.
+function handleImageError(res, err) {
+  if (!(err instanceof InvalidImageError)) return false;
+  res.status(400).json({ error: { message: err.message } });
+  return true;
 }
 
 async function parseJSON(r) {
@@ -88,7 +105,13 @@ router.post('/api/generate-image', async (req, res) => {
   if (!key) return;
   const { prompt, model, aspect_ratio, reference_image } = req.body;
 
-  const refImage = reference_image ? await resizeBase64Image(reference_image) : null;
+  let refImage = null;
+  try {
+    if (reference_image) refImage = await resizeBase64Image(reference_image);
+  } catch (err) {
+    if (handleImageError(res, err)) return;
+    return res.status(500).json({ error: { message: err.message } });
+  }
   const content = refImage
     ? [
         { type: 'image_url', image_url: { url: refImage } },
@@ -160,6 +183,7 @@ router.post('/api/image-to-prompt', async (req, res) => {
     }
     await pipeSSE(req, res, up);
   } catch (err) {
+    if (handleImageError(res, err)) return;
     if (!res.headersSent)
       res.status(502).json({ error: { message: `Could not reach OpenRouter: ${err.message}` } });
     else res.end();
