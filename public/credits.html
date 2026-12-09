@@ -34,15 +34,6 @@
 
     .logo { display: block; width: 112px; height: 40px; margin-bottom: var(--spacing-s); }
     .logo img { display: block; width: 112px; height: 40px; }
-    .logo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 112px;
-      height: 40px;
-      background: var(--background-primary-invert);
-    }
-
     #lang-toggle { margin-bottom: var(--spacing-s); }
     .lang-toggle { display: flex; gap: var(--spacing-2xs); }
     .lang-toggle button {
@@ -109,7 +100,7 @@
 </head>
 <body>
   <div class="card">
-    <span class="logo-badge logo"><img src="assets/looplab-logo.svg" width="112" height="40" alt="looplab" /></span>
+    <span class="logo"><img src="assets/looplab-logo-black.svg" width="112" height="40" alt="looplab" /></span>
     <div id="lang-toggle"></div>
     <h1 data-i18n="credits_title">Credits</h1>
     <p class="subtitle" data-i18n="credits_subtitle">Current balance and usage for the API key in the URL.</p>

@@ -34,15 +34,6 @@
 
     .logo { display: block; width: 112px; height: 40px; margin-bottom: var(--spacing-s); }
     .logo img { display: block; width: 112px; height: 40px; }
-    .logo-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 112px;
-      height: 40px;
-      background: var(--background-primary-invert);
-    }
-
     #lang-toggle { margin-bottom: var(--spacing-s); }
     .lang-toggle { display: flex; gap: var(--spacing-2xs); }
     .lang-toggle button {
@@ -139,7 +130,7 @@
 </head>
 <body>
   <div class="card">
-    <span class="logo-badge logo"><img src="assets/looplab-logo.svg" width="112" height="40" alt="looplab" /></span>
+    <span class="logo"><img src="assets/looplab-logo-black.svg" width="112" height="40" alt="looplab" /></span>
     <div id="lang-toggle"></div>
     <h1 data-i18n="key_heading">Enter your API key</h1>
     <p class="subtitle" data-i18n="key_subtitle">
@@ -172,7 +163,7 @@
       <p class="error" id="error-msg" aria-live="polite"></p>
       <div class="btn-row">
         <button type="submit" data-dest="image" data-i18n="key_submit_image">Images</button>
-        <button type="submit" data-dest="chat" class="secondary" data-i18n="key_submit_chat">Chat</button>
+        <button type="submit" data-dest="chat" data-i18n="key_submit_chat">Chat</button>
       </div>
     </form>
   </div>
