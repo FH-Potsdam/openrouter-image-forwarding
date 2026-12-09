@@ -123,7 +123,12 @@ def test_multi_turn_sends_history(chat, mock):
     ]
 
 
+def open_system_prompt(page):
+    page.click("summary:has-text('System prompt')")
+
+
 def test_system_prompt_and_parameters_are_sent(chat, mock):
+    open_system_prompt(chat)
     chat.fill("#chat-system-name", "Pirate bot")
     chat.fill("#chat-system-role", "You are a pirate.")
     chat.fill("#chat-system-tonality", "Gruff")
@@ -150,6 +155,7 @@ def test_system_prompt_and_parameters_are_sent(chat, mock):
 
 
 def test_partial_system_prompt(chat, mock):
+    open_system_prompt(chat)
     chat.fill("#chat-system-task", "Only a task")
     send(chat, "x")
     expect(assistant_bubbles(chat)).to_have_count(1)
@@ -289,6 +295,7 @@ def test_download_disabled_for_empty_chat(chat):
 
 
 def test_download_json(chat, tmp_path):
+    open_system_prompt(chat)
     chat.fill("#chat-system-role", "Be nice.")
     send(chat, "Export me")
     expect(assistant_bubbles(chat)).to_have_count(1)
@@ -335,6 +342,7 @@ def test_download_menu_closes_on_outside_click(chat):
 # ── Settings export / import ──────────────────────────────────────────────────
 
 def test_settings_export_import_roundtrip(chat, tmp_path):
+    open_system_prompt(chat)
     chat.fill("#chat-system-name", "My Bot")
     chat.fill("#chat-system-role", "Role text")
     chat.fill("#chat-system-tonality", "Tone text")
