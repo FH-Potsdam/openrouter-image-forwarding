@@ -33,6 +33,7 @@ const sendBtn      = document.getElementById('btn-send');
 const clearBtn     = document.getElementById('btn-clear');
 const newChatBtn   = document.getElementById('btn-new-chat');
 const chatListEl   = document.getElementById('chat-list');
+const chatHeadingEl = document.getElementById('chat-heading');
 const downloadBtn  = document.getElementById('btn-download');
 const downloadMenu = document.getElementById('download-menu');
 const downloadTextBtn = document.getElementById('download-text');
@@ -147,34 +148,105 @@ let currentChatId = null;
 let history       = [];
 let streaming     = false;
 
-// ─── Sidebar rendering ───────────────────────────────────────────────────────
+// ─── Sidebar + heading rendering ─────────────────────────────────────────────
 
+const EDIT_ICON = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+  <path d="M11 2.5l2.5 2.5L5.5 13H3v-2.5z"/><path d="M9.5 4l2.5 2.5"/>
+</svg>`;
+
+function makeEditButton(className, onClick) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = className;
+  btn.title = I18n.t('chat_rename_chat');
+  btn.setAttribute('aria-label', I18n.t('chat_rename_chat'));
+  btn.innerHTML = EDIT_ICON;
+  btn.addEventListener('click', e => { e.stopPropagation(); onClick(); });
+  return btn;
+}
+
+// Re-renders both the sidebar list and the heading above the settings, so a
+// title change anywhere shows up everywhere.
 function renderSidebar() {
   chatListEl.innerHTML = '';
   const sorted = [...chats].sort((a, b) => b.createdAt - a.createdAt);
   for (const chat of sorted) {
-    const item = document.createElement('button');
-    item.type = 'button';
+    const item = document.createElement('div');
     item.className = 'chat-item' + (chat.id === currentChatId ? ' active' : '');
+    item.setAttribute('role', 'button');
+    item.tabIndex = 0;
 
     const title = document.createElement('span');
     title.className = 'chat-item-title';
     title.textContent = chat.title;
 
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'chat-item-del';
-    del.title = I18n.t('chat_delete_chat');
-    del.innerHTML = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
-      <path d="M3 3l10 10M13 3L3 13"/>
-    </svg>`;
-    del.addEventListener('click', e => { e.stopPropagation(); deleteChat(chat.id); });
+    const edit = makeEditButton('chat-item-edit', () => beginRename(item, title, edit, chat, 'chat-item-input'));
 
     item.appendChild(title);
-    item.appendChild(del);
+    item.appendChild(edit);
     item.addEventListener('click', () => switchToChat(chat.id));
+    item.addEventListener('keydown', e => {
+      if (e.target !== item) return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); switchToChat(chat.id); }
+    });
     chatListEl.appendChild(item);
   }
+  renderChatHeading();
+}
+
+function renderChatHeading() {
+  chatHeadingEl.innerHTML = '';
+  chatHeadingEl.classList.remove('editing');
+  const chat = chats.find(c => c.id === currentChatId);
+  if (!chat) return;
+
+  const title = document.createElement('h1');
+  title.className = 'chat-heading-title';
+  title.id = 'chat-title';
+  title.textContent = chat.title;
+
+  const edit = makeEditButton('chat-heading-edit', () => beginRename(chatHeadingEl, title, edit, chat, 'chat-heading-input'));
+  edit.id = 'btn-rename-chat';
+  title.title = I18n.t('chat_rename_chat');
+  title.addEventListener('click', () => beginRename(chatHeadingEl, title, edit, chat, 'chat-heading-input'));
+
+  chatHeadingEl.appendChild(title);
+  chatHeadingEl.appendChild(edit);
+}
+
+// Swaps titleEl for a text field. Enter/blur saves, Escape cancels, an empty
+// name keeps the old one; either way the list and heading are re-rendered.
+function beginRename(container, titleEl, editBtn, chat, inputClass) {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = inputClass;
+  input.value = chat.title;
+  input.setAttribute('aria-label', I18n.t('chat_rename_chat'));
+  titleEl.replaceWith(input);
+  editBtn.hidden = true;
+  container.classList.add('editing');
+
+  let done = false;
+  const finish = save => {
+    if (done) return;
+    done = true;
+    const value = input.value.trim();
+    if (save && value) {
+      chat.title = value;
+      saveChatsToStorage();
+    }
+    renderSidebar();
+  };
+
+  input.addEventListener('click', e => e.stopPropagation());
+  input.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Enter')  { e.preventDefault(); finish(true); }
+    if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+  });
+  input.addEventListener('blur', () => finish(true));
+  input.focus();
+  input.select();
 }
 
 // ─── Chat management ─────────────────────────────────────────────────────────
@@ -232,24 +304,6 @@ function startNewChat() {
   renderHistoryIntoMessages([]);
   renderSidebar();
   chatInput.focus();
-}
-
-function deleteChat(id) {
-  const idx = chats.findIndex(c => c.id === id);
-  if (idx === -1) return;
-  if (id === currentChatId) stopSpeaking();
-  chats.splice(idx, 1);
-  saveChatsToStorage();
-  if (id !== currentChatId) { renderSidebar(); return; }
-  if (chats.length > 0) {
-    const next = [...chats].sort((a, b) => b.createdAt - a.createdAt)[0];
-    currentChatId = next.id;
-    history = [...next.history];
-    renderHistoryIntoMessages(next.history);
-    renderSidebar();
-  } else {
-    startNewChat();
-  }
 }
 
 // ─── Speech output (Web Speech API) ──────────────────────────────────────────

@@ -247,7 +247,7 @@ def test_chats_persist_across_reload(chat):
     expect(assistant_bubbles(chat).last.locator("strong")).to_have_text("world")
 
 
-def test_new_chat_switch_and_delete(chat, mock):
+def test_new_chat_switch_and_rename(chat, mock):
     send(chat, "first chat")
     expect(assistant_bubbles(chat)).to_have_count(1)
 
@@ -266,15 +266,76 @@ def test_new_chat_switch_and_delete(chat, mock):
     expect(chat.locator(".message.user .message-bubble")).to_have_text("first chat")
     expect(chat.locator(".chat-item.active")).to_have_text("first chat")
 
-    # Deleting the active chat moves to the remaining one.
-    chat.locator(".chat-item", has_text="first chat").locator(".chat-item-del").click()
-    expect(chat.locator(".chat-item-title")).to_have_text(["second chat"])
-    expect(chat.locator(".message.user .message-bubble")).to_have_text("second chat")
+    # Renaming in place via the edit button; Enter saves.
+    first = chat.locator(".chat-item", has_text="first chat")
+    first.hover()
+    first.locator(".chat-item-edit").click()
+    field = chat.locator(".chat-item-input")
+    expect(field).to_be_focused()
+    expect(field).to_have_value("first chat")
+    field.fill("Renamed")
+    field.press("Enter")
+    expect(chat.locator(".chat-item-title")).to_have_text(["second chat", "Renamed"])
+    # Renaming doesn't switch chats.
+    expect(chat.locator(".chat-item.active")).to_have_text("Renamed")
 
-    # Deleting the last chat creates a fresh empty one.
-    chat.locator(".chat-item-del").click()
-    expect(chat.locator(".chat-item-title")).to_have_text(["New chat"])
-    expect(chat.locator(".empty-state")).to_be_visible()
+    # Escape cancels; an empty name keeps the old one.
+    second = chat.locator(".chat-item", has_text="second chat")
+    second.hover()
+    second.locator(".chat-item-edit").click()
+    chat.locator(".chat-item-input").fill("discarded")
+    chat.locator(".chat-item-input").press("Escape")
+    expect(chat.locator(".chat-item-title")).to_have_text(["second chat", "Renamed"])
+    expect(chat.locator(".message.user .message-bubble")).to_have_text("first chat")
+
+    second.hover()
+    second.locator(".chat-item-edit").click()
+    chat.locator(".chat-item-input").fill("   ")
+    chat.locator(".chat-item-input").press("Enter")
+    expect(chat.locator(".chat-item-title")).to_have_text(["second chat", "Renamed"])
+
+    # Renames persist across reload.
+    chat.reload()
+    chat.click("#privacy-ok")
+    expect(chat.locator(".chat-item-title")).to_have_text(["second chat", "Renamed"])
+
+
+def test_rename_from_heading(chat):
+    expect(chat.locator("#chat-title")).to_have_text("New chat")
+    send(chat, "hello there")
+    expect(assistant_bubbles(chat)).to_have_count(1)
+    expect(chat.locator("#chat-title")).to_have_text("hello there")
+
+    chat.click("#btn-rename-chat")
+    field = chat.locator(".chat-heading-input")
+    expect(field).to_be_focused()
+    expect(field).to_have_value("hello there")
+    field.fill("My heading")
+    field.press("Enter")
+    expect(chat.locator("#chat-title")).to_have_text("My heading")
+    expect(chat.locator(".chat-item-title")).to_have_text(["My heading"])
+
+    chat.click("#btn-rename-chat")
+    chat.locator(".chat-heading-input").fill("nope")
+    chat.locator(".chat-heading-input").press("Escape")
+    expect(chat.locator("#chat-title")).to_have_text("My heading")
+
+    # Clicking the title itself also starts editing.
+    chat.click("#chat-title")
+    expect(chat.locator(".chat-heading-input")).to_be_focused()
+    chat.locator(".chat-heading-input").fill("Via title")
+    chat.locator(".chat-heading-input").press("Enter")
+    expect(chat.locator("#chat-title")).to_have_text("Via title")
+
+    # Renaming from the sidebar updates the heading; switching chats swaps it.
+    item = chat.locator(".chat-item")
+    item.hover()
+    item.locator(".chat-item-edit").click()
+    chat.locator(".chat-item-input").fill("From sidebar")
+    chat.locator(".chat-item-input").press("Enter")
+    expect(chat.locator("#chat-title")).to_have_text("From sidebar")
+    chat.click("#btn-new-chat")
+    expect(chat.locator("#chat-title")).to_have_text("New chat")
 
 
 def test_clear_conversation(chat):

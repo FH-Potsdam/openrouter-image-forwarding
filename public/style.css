@@ -591,7 +591,7 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
 
 .chat-item-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.chat-item-del {
+.chat-item-edit {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -605,11 +605,78 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
   cursor: pointer;
   opacity: 0;
 }
-.chat-item:hover .chat-item-del, .chat-item-del:focus-visible { opacity: .7; }
-.chat-item-del:hover { opacity: 1; background: rgba(255,255,255,.15); }
-.chat-item-del svg { width: 11px; height: 11px; }
+.chat-item:hover .chat-item-edit, .chat-item:focus-within .chat-item-edit, .chat-item-edit:focus-visible { opacity: .7; }
+.chat-item-edit:hover { opacity: 1; background: rgba(255,255,255,.15); }
+.chat-item-edit svg { width: 12px; height: 12px; }
+
+.chat-item.editing { cursor: default; }
+.chat-item .chat-item-input {
+  flex: 1;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: 0 var(--border-width-2) 0 var(--stroke-brand);
+  color: var(--text-primary-invert);
+  font: inherit;
+  outline: none;
+}
 
 /* ─── Chat: settings column ──────────────────────── */
+
+.chat-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3xs);
+  margin-bottom: var(--spacing-s);
+  min-height: var(--line-height-24-3);
+}
+.chat-heading-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--size-18);
+  line-height: var(--line-height-24-3);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+  cursor: text;
+}
+.chat-heading-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  cursor: pointer;
+  opacity: 0;
+}
+.chat-heading:hover .chat-heading-edit, .chat-heading-edit:focus-visible { opacity: .6; }
+.chat-heading-edit:hover, .chat-heading-edit:focus-visible { opacity: 1; background: var(--stroke-light); }
+.chat-heading-edit svg { width: 14px; height: 14px; }
+.chat-heading .chat-heading-input {
+  flex: 1;
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: 0 var(--border-width-2) 0 var(--stroke-brand);
+  color: var(--text-primary);
+  font-size: var(--size-18);
+  line-height: var(--line-height-24-3);
+  font-weight: var(--font-weight-bold);
+  font-family: inherit;
+  outline: none;
+}
 
 .settings-btn-row { display: flex; gap: var(--spacing-xs); }
 .settings-btn-row .btn-secondary { flex: 1; }
