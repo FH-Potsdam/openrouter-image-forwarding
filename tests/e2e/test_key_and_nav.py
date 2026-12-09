@@ -83,12 +83,12 @@ def test_image_without_key_shows_instructions(open_page, mock):
 
 def test_language_toggle_switches_to_german(open_page):
     page = open_page(f"chat.html?key={TEST_KEY}")
-    expect(page.locator("#btn-new-chat")).to_contain_text("New chat")
+    expect(page.locator("#btn-new-chat")).to_contain_text("Start new Chat")
     page.locator("#lang-toggle").get_by_role("button", name="DE").click()
     expect(page).to_have_url(re.compile(r"lang=de"))
     expect(page).to_have_url(re.compile(rf"key={TEST_KEY}"))
     expect(page.locator("html")).to_have_attribute("lang", "de")
-    expect(page.locator("#btn-new-chat")).to_contain_text("Neuer Chat")
+    expect(page.locator("#btn-new-chat")).to_contain_text("Neuen Chat starten")
 
 
 # ── Tool switcher ─────────────────────────────────────────────────────────────
