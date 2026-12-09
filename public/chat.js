@@ -30,7 +30,8 @@ const modelSelect  = document.getElementById('chat-model');
 const messagesEl   = document.getElementById('messages');
 const chatInput    = document.getElementById('chat-input');
 const sendBtn      = document.getElementById('btn-send');
-const clearBtn     = document.getElementById('btn-clear');
+const newConvBtn   = document.getElementById('btn-new-conversation');
+const resetBtn     = document.getElementById('btn-reset');
 const newChatBtn   = document.getElementById('btn-new-chat');
 const chatListEl   = document.getElementById('chat-list');
 const chatHeadingEl = document.getElementById('chat-heading');
@@ -45,8 +46,6 @@ const speechRateInput   = document.getElementById('chat-speech-rate');
 const speechRateVal     = document.getElementById('chat-speech-rate-val');
 const speechPitchInput  = document.getElementById('chat-speech-pitch');
 const speechPitchVal    = document.getElementById('chat-speech-pitch-val');
-
-clearBtn.title = I18n.t('chat_clear');
 
 // ─── Model loading ──────────────────────────────────────────────────────────
 
@@ -712,20 +711,67 @@ chatInput.addEventListener('input', function () {
   this.style.height = Math.min(this.scrollHeight, 160) + 'px';
 });
 
-clearBtn.addEventListener('click', () => {
+newConvBtn.addEventListener('click', startNewChat);
+
+// ─── Reset (delete all chats) ─────────────────────────────────────────────────
+
+function resetAllChats() {
   stopSpeaking();
+  chats = [];
+  currentChatId = null;
   history = [];
-  const chat = chats.find(c => c.id === currentChatId);
-  if (chat) {
-    chat.history = [];
-    chat.title   = I18n.t('chat_new_chat');
-    saveChatsToStorage();
-    renderSidebar();
-  }
-  messagesEl.innerHTML = `<div class="empty-state">${I18n.t('chat_empty_state')}</div>`;
-  downloadBtn.disabled = true;
-  chatInput.focus();
-});
+  startNewChat();
+}
+
+function openResetModal() {
+  const overlay = document.createElement('div');
+  overlay.className = 'modal-overlay';
+  overlay.innerHTML = `
+    <div class="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="reset-title">
+      <div class="privacy-modal-icon">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.75 6.5v4.5M9.25 6.5v4.5"/>
+        </svg>
+      </div>
+      <h2 id="reset-title">${I18n.t('chat_reset_title')}</h2>
+      <p>${I18n.t('chat_reset_body')}</p>
+      <div class="modal-highlight">
+        <p>${I18n.t('chat_reset_export_hint')}</p>
+        <button type="button" class="btn-secondary btn-block" id="reset-download-all">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M10 3v10m0 0l-4-4m4 4l4-4M4 16h12" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>${I18n.t('chat_reset_download_all')}</span>
+        </button>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-secondary" id="reset-cancel">${I18n.t('chat_reset_cancel')}</button>
+        <button type="button" class="btn-primary" id="reset-confirm">${I18n.t('chat_reset_confirm')}</button>
+      </div>
+    </div>
+  `;
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', onKey);
+    resetBtn.focus();
+  };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(overlay);
+  overlay.querySelector('#reset-cancel').addEventListener('click', close);
+  const downloadAllBtn = overlay.querySelector('#reset-download-all');
+  flushCurrentHistory();
+  downloadAllBtn.disabled = !chats.some(c => c.history.length > 0);
+  downloadAllBtn.addEventListener('click', downloadAllChatsText);
+  overlay.querySelector('#reset-confirm').addEventListener('click', () => {
+    close();
+    resetAllChats();
+  });
+  overlay.querySelector('#reset-cancel').focus();
+}
+
+resetBtn.addEventListener('click', openResetModal);
 
 // ─── Conversation export (text / JSON) ────────────────────────────────────────
 
@@ -753,12 +799,11 @@ function exportMessages(settings) {
   return messages;
 }
 
-function buildTextExport() {
-  const chat     = chats.find(c => c.id === currentChatId);
+function buildTextExport(chat = chats.find(c => c.id === currentChatId), chatHistory = history) {
   const settings = currentSettings();
 
   const lines = [];
-  for (const msg of history) {
+  for (const msg of chatHistory) {
     lines.push(`${msg.role === 'user' ? 'Human' : 'AI'}: ${msg.content}`);
     lines.push('');
   }
@@ -829,6 +874,22 @@ async function shareOrDownload(filename, content, mimeType) {
 function downloadChatText() {
   const chat = chats.find(c => c.id === currentChatId);
   shareOrDownload(`${slugify(chat?.title)}.txt`, buildTextExport(), 'text/plain');
+}
+
+// All chats with messages in one text file (sidebar order), separated by a
+// line of 20 dashes.
+function buildAllChatsTextExport() {
+  flushCurrentHistory();
+  return [...chats]
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .filter(c => c.history.length > 0)
+    .map(c => buildTextExport(c, c.history))
+    .join('\n\n' + '-'.repeat(20) + '\n\n');
+}
+
+function downloadAllChatsText() {
+  const date = new Date().toISOString().slice(0, 10);
+  shareOrDownload(`all-chats-${date}.txt`, buildAllChatsTextExport(), 'text/plain');
 }
 
 // JSON export is not wired to the UI at the moment (the download button

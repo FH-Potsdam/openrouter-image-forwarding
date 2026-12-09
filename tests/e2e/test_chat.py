@@ -338,15 +338,65 @@ def test_rename_from_heading(chat):
     expect(chat.locator("#chat-title")).to_have_text("New chat")
 
 
-def test_clear_conversation(chat):
-    send(chat, "to be cleared")
+def test_new_conversation_button(chat):
+    send(chat, "keep me")
     expect(assistant_bubbles(chat)).to_have_count(1)
-    expect(chat.locator("#btn-download")).to_be_enabled()
-    chat.click("#btn-clear")
+    chat.click("#btn-new-conversation")
     expect(chat.locator(".message")).to_have_count(0)
     expect(chat.locator(".empty-state")).to_be_visible()
+    expect(chat.locator(".chat-item")).to_have_count(2)
     expect(chat.locator(".chat-item.active")).to_have_text("New chat")
     expect(chat.locator("#btn-download")).to_be_disabled()
+
+
+def test_reset_cancel_keeps_chats(chat):
+    send(chat, "keep me")
+    expect(assistant_bubbles(chat)).to_have_count(1)
+    chat.click("#btn-reset")
+    expect(chat.locator(".modal-overlay .modal-highlight")).to_be_visible()
+    chat.click("#reset-cancel")
+    expect(chat.locator(".modal-overlay")).to_have_count(0)
+    expect(assistant_bubbles(chat)).to_have_count(1)
+
+
+def test_reset_download_all_chats(chat):
+    chat.click("#btn-reset")
+    expect(chat.locator("#reset-download-all")).to_be_disabled()
+    chat.click("#reset-cancel")
+    send(chat, "first")
+    expect(assistant_bubbles(chat)).to_have_count(1)
+    chat.click("#btn-new-chat")
+    send(chat, "second")
+    expect(assistant_bubbles(chat)).to_have_count(1)
+    chat.click("#btn-new-chat")  # empty chat is left out of the export
+    chat.click("#btn-reset")
+    with chat.expect_download() as dl:
+        chat.click("#reset-download-all")
+    assert dl.value.suggested_filename.startswith("all-chats-")
+    text = open(dl.value.path()).read()
+    parts = text.split("\n\n" + "-" * 20 + "\n\n")
+    assert len(parts) == 2
+    assert "Human: second" in parts[0]
+    assert "Human: first" in parts[1]
+    # The modal stays open so the chats can still be deleted afterwards.
+    expect(chat.locator(".modal-overlay")).to_have_count(1)
+
+
+def test_reset_deletes_all_chats(chat):
+    send(chat, "first")
+    expect(assistant_bubbles(chat)).to_have_count(1)
+    chat.click("#btn-new-chat")
+    send(chat, "second")
+    expect(assistant_bubbles(chat)).to_have_count(1)
+    expect(chat.locator(".chat-item")).to_have_count(2)
+    chat.click("#btn-reset")
+    chat.click("#reset-confirm")
+    expect(chat.locator(".modal-overlay")).to_have_count(0)
+    expect(chat.locator(".chat-item")).to_have_count(1)
+    expect(chat.locator(".chat-item.active")).to_have_text("New chat")
+    expect(chat.locator(".message")).to_have_count(0)
+    chat.reload()
+    expect(chat.locator(".chat-item")).to_have_count(1)
 
 
 # ── Downloads ─────────────────────────────────────────────────────────────────

@@ -35,7 +35,15 @@
           <div class="chat-list" id="chat-list"></div>
         </div>
       </div>
-      <div id="lang-toggle"></div>
+      <div class="sidebar-footer">
+        <button type="button" class="btn-reset" id="btn-reset">
+          <span data-i18n="chat_reset">Reset</span>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.75 6.5v4.5M9.25 6.5v4.5"/>
+          </svg>
+        </button>
+        <div id="lang-toggle"></div>
+      </div>
     </div>
   </aside>
 
@@ -200,7 +208,7 @@
             </div>
           </details>
 
-          <button type="button" class="btn-secondary btn-block" id="btn-clear" data-i18n="chat_clear">Delete this conversation</button>
+          <button type="button" class="btn-secondary btn-block" id="btn-new-conversation" data-i18n="chat_new_conversation">Start new conversation</button>
 
           <div class="settings-btn-row">
             <button type="button" class="btn-secondary" id="btn-export-settings" data-i18n="chat_export_settings">Export settings</button>

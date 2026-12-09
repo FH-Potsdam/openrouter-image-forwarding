@@ -516,7 +516,8 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
 
 /* ─── Privacy modal ──────────────────────────────── */
 
-#privacy-overlay {
+#privacy-overlay,
+.modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(19, 19, 19, .6);
@@ -543,6 +544,22 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
 .privacy-modal strong { color: var(--text-primary); }
 .privacy-modal .btn-primary { margin-top: var(--spacing-3xs); width: 100%; }
 
+/* Highlighted reminder inside a modal */
+.modal-highlight {
+  align-self: stretch;
+  padding: var(--spacing-xs);
+  background: var(--background-secondary-2);
+  border-left: var(--border-width-4) solid var(--stroke-brand);
+}
+.modal-highlight { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.privacy-modal .modal-highlight p { color: var(--text-primary); }
+.modal-highlight .btn-secondary { background: var(--surface-primary); }
+.modal-highlight .btn-secondary:hover { background: var(--background-secondary-1); }
+.modal-highlight .btn-secondary:disabled { background: var(--interactive-disabled); }
+.modal-btn-row { display: flex; gap: var(--spacing-2xs); align-self: stretch; margin-top: var(--spacing-3xs); }
+.modal-btn-row > * { flex: 1; }
+.privacy-modal .modal-btn-row .btn-primary { margin-top: 0; }
+
 /* ─── Chat: sidebar history ──────────────────────── */
 
 .btn-new-chat {
@@ -563,6 +580,29 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
   cursor: pointer;
 }
 .btn-new-chat:hover { background: rgba(255,255,255,.08); }
+
+/* Sidebar footer: reset button above the language switcher */
+.sidebar-footer { display: flex; flex-direction: column; gap: var(--spacing-xs); }
+
+.btn-reset {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2xs);
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--spacing-xs);
+  background: transparent;
+  border: var(--border-width-2) solid var(--stroke-primary-invert);
+  color: var(--text-primary-invert);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--size-16);
+  line-height: var(--line-height-16);
+  text-align: left;
+  cursor: pointer;
+}
+.btn-reset svg { width: 16px; height: 16px; flex-shrink: 0; }
+.btn-reset:hover { background: rgba(255,255,255,.08); }
 
 .chat-list {
   display: flex;
@@ -961,8 +1001,8 @@ body.card-page {
 @media (max-width: 860px) {
   .sidebar { width: 72px; min-width: 72px; padding: var(--spacing-s) var(--spacing-2xs); align-items: center; }
   .sidebar .logo, .sidebar-title, .sidebar .select-wrap, .sidebar .lang-toggle, .chat-list { display: none; }
-  .tab, .btn-new-chat { width: 48px; padding: 0; justify-content: center; }
-  .tab-label, .btn-new-chat > span:first-child {
+  .tab, .btn-new-chat, .btn-reset { width: 48px; padding: 0; justify-content: center; }
+  .tab-label, .btn-new-chat > span:first-child, .btn-reset > span {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
   }
 }
