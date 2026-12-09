@@ -771,6 +771,117 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
 .btn-send img { display: block; width: 24px; height: 24px; }
 .chat-input-hint { font-size: var(--size-14); line-height: var(--line-height-16); color: var(--text-empty); }
 
+/* ─── Missing-key state (image/chat without ?key=) ── */
+
+.no-key-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-s);
+  text-align: center;
+}
+.no-key-state svg { width: 40px; height: 40px; color: var(--stroke-brand); stroke-linecap: round; }
+.no-key-state h2 { font-size: var(--size-18); line-height: var(--line-height-24-3); font-weight: var(--font-weight-bold); }
+.no-key-state p { max-width: 380px; font-size: var(--size-14); line-height: var(--line-height-20-8); }
+.no-key-state code { background: var(--background-secondary-2); padding: var(--spacing-4xs) var(--spacing-3xs); font-size: 13px; }
+
+/* ─── Card pages (key.html, credits.html) ────────── */
+
+body.card-page {
+  height: auto;
+  min-height: 100dvh;
+  overflow: auto;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-s);
+}
+
+.card {
+  background: var(--surface-primary);
+  padding: var(--spacing-md);
+  width: 100%;
+  max-width: var(--input-col-w);
+}
+
+.card .logo { margin-bottom: var(--spacing-s); }
+.card .lang-toggle { margin-bottom: var(--spacing-s); }
+.card .lang-toggle button { border-color: var(--stroke-primary); color: var(--text-primary); }
+.card .lang-toggle button.active { border-color: var(--background-secondary-1); }
+.card .lang-toggle button:not(.active):hover { background: var(--background-secondary-2); }
+
+.card h1 {
+  font-size: var(--size-18);
+  line-height: var(--line-height-24-3);
+  font-weight: var(--font-weight-bold);
+  margin-bottom: var(--spacing-3xs);
+}
+
+.card .subtitle { color: var(--text-tertiary); margin-bottom: var(--spacing-s); }
+.card .status { color: var(--text-tertiary); margin-bottom: var(--spacing-xs); }
+
+.card form { display: block; }
+.card label { display: block; margin-bottom: var(--spacing-3xs); }
+
+.card .error {
+  font-size: var(--size-14);
+  line-height: var(--line-height-19-2);
+  margin-top: var(--spacing-3xs);
+  min-height: 19px;
+}
+.card .error:not(:empty) { border-left: var(--border-width-4) solid var(--stroke-brand); padding-left: var(--spacing-3xs); }
+
+.card .btn-row { display: flex; gap: var(--spacing-xs); margin-top: var(--spacing-s); }
+.card .btn-row > * { flex: 1; }
+
+/* Password input with show/hide toggle */
+.input-wrap { position: relative; }
+.input-wrap input { padding-right: 48px; }
+.toggle-vis {
+  position: absolute;
+  right: var(--spacing-2xs);
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  padding: var(--spacing-4xs);
+  line-height: 0;
+}
+.toggle-vis:hover { color: var(--text-primary); }
+
+/* Key/value rows (credits) */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: var(--spacing-2xs) 0;
+  border-bottom: var(--border-width-1) solid var(--stroke-light);
+}
+.row:last-child { border-bottom: none; }
+.row-label { font-size: var(--size-14); color: var(--text-tertiary); }
+.row-value { font-size: var(--size-18); line-height: var(--line-height-24-3); font-weight: var(--font-weight-bold); }
+.row-value.large { font-size: 28px; line-height: 1.2; }
+
+.spinner--sm {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-width: var(--border-width-2);
+  vertical-align: middle;
+  margin-right: var(--spacing-3xs);
+}
+
+.inline-link {
+  color: var(--text-primary);
+  font-weight: var(--font-weight-bold);
+  text-decoration-color: var(--stroke-brand);
+  text-underline-offset: 2px;
+}
+
 /* ─── Responsive ─────────────────────────────────── */
 
 @media (max-width: 1100px) {
@@ -782,7 +893,7 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
 
 @media (max-width: 860px) {
   .sidebar { width: 72px; min-width: 72px; padding: var(--spacing-s) var(--spacing-2xs); align-items: center; }
-  .logo, .sidebar-title, .sidebar .select-wrap, .lang-toggle, .chat-list { display: none; }
+  .sidebar .logo, .sidebar-title, .sidebar .select-wrap, .sidebar .lang-toggle, .chat-list { display: none; }
   .tab, .btn-new-chat { width: 48px; padding: 0; justify-content: center; }
   .tab-label, .btn-new-chat > span:first-child {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;

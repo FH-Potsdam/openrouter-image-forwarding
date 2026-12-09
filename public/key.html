@@ -4,133 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title data-i18n="page_title_key">OpenRouter Chat — Enter API Key</title>
-  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="style.css" />
   <script src="i18n.js"></script>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: var(--font-family-secondary);
-      font-size: var(--size-16);
-      line-height: var(--line-height-20-8);
-      background: var(--background-secondary-2);
-      color: var(--text-primary);
-      min-height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--spacing-s);
-    }
-
-    button, input { font: inherit; color: inherit; }
-    :focus-visible { outline: var(--border-width-2) solid var(--stroke-brand); outline-offset: 2px; }
-
-    .card {
-      background: var(--surface-primary);
-      padding: var(--spacing-md);
-      width: 100%;
-      max-width: 488px;
-    }
-
-    .logo { display: block; width: 112px; height: 40px; margin-bottom: var(--spacing-s); }
-    .logo img { display: block; width: 112px; height: 40px; }
-    #lang-toggle { margin-bottom: var(--spacing-s); }
-    .lang-toggle { display: flex; gap: var(--spacing-2xs); }
-    .lang-toggle button {
-      width: 40px;
-      padding: var(--spacing-4xs) var(--spacing-3xs);
-      background: transparent;
-      border: var(--border-width-2) solid var(--stroke-primary);
-      font-weight: var(--font-weight-bold);
-      line-height: var(--line-height-16);
-      cursor: pointer;
-    }
-    .lang-toggle button.active { background: var(--background-secondary-1); border-color: var(--background-secondary-1); }
-
-    h1 {
-      font-size: var(--size-18);
-      line-height: var(--line-height-24-3);
-      font-weight: var(--font-weight-bold);
-      margin-bottom: var(--spacing-3xs);
-    }
-
-    .subtitle {
-      color: var(--text-tertiary);
-      margin-bottom: var(--spacing-s);
-    }
-
-    label {
-      display: block;
-      font-weight: var(--font-weight-bold);
-      color: var(--text-black);
-      margin-bottom: var(--spacing-3xs);
-    }
-
-    .input-wrap { position: relative; }
-
-    input[type="password"],
-    input[type="text"] {
-      width: 100%;
-      height: var(--control-h);
-      padding: 0 48px 0 var(--spacing-xs);
-      background: var(--surface-primary);
-      border: var(--border-width-1) solid var(--stroke-light);
-      border-radius: var(--radius-none);
-      font-size: var(--size-14);
-      outline: none;
-    }
-    input::placeholder { color: var(--text-empty); }
-    input:focus { border-color: var(--stroke-primary); }
-
-    .toggle-vis {
-      position: absolute;
-      right: var(--spacing-2xs);
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: var(--text-tertiary);
-      padding: var(--spacing-4xs);
-      line-height: 0;
-    }
-    .toggle-vis:hover { color: var(--text-primary); }
-
-    .error {
-      font-size: var(--size-14);
-      line-height: var(--line-height-19-2);
-      color: var(--text-primary);
-      margin-top: var(--spacing-3xs);
-      min-height: 19px;
-    }
-    .error:not(:empty) { border-left: var(--border-width-4) solid var(--stroke-brand); padding-left: var(--spacing-3xs); }
-
-    .btn-row { display: flex; gap: var(--spacing-xs); margin-top: var(--spacing-s); }
-
-    .btn-row button {
-      flex: 1;
-      height: var(--control-h);
-      padding: 0 var(--spacing-xs);
-      background: var(--surface-primary-invert);
-      color: var(--text-primary-invert);
-      border: none;
-      font-weight: var(--font-weight-bold);
-      line-height: var(--line-height-16);
-      cursor: pointer;
-    }
-    .btn-row button:hover { background: var(--background-primary-invert); }
-
-    .btn-row button.secondary {
-      background: transparent;
-      color: var(--text-primary);
-      border: var(--border-width-2) dashed var(--surface-primary-invert);
-    }
-    .btn-row button.secondary:hover { background: var(--background-secondary-2); }
-  </style>
 </head>
-<body>
+<body class="card-page">
   <div class="card">
-    <span class="logo"><img src="assets/looplab-logo-black.svg" width="112" height="40" alt="looplab" /></span>
+    <span class="logo"><img class="logo-mark" src="assets/looplab-logo-black.svg" width="112" height="40" alt="looplab" /></span>
     <div id="lang-toggle"></div>
     <h1 data-i18n="key_heading">Enter your API key</h1>
     <p class="subtitle" data-i18n="key_subtitle">
@@ -154,7 +33,7 @@
           <svg id="icon-show" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
           </svg>
-          <svg id="icon-hide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="display:none">
+          <svg id="icon-hide" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" hidden>
             <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
             <line x1="1" y1="1" x2="23" y2="23"/>
           </svg>
@@ -162,8 +41,8 @@
       </div>
       <p class="error" id="error-msg" aria-live="polite"></p>
       <div class="btn-row">
-        <button type="submit" data-dest="image" data-i18n="key_submit_image">Images</button>
-        <button type="submit" data-dest="chat" data-i18n="key_submit_chat">Chat</button>
+        <button type="submit" class="btn-primary" data-dest="image" data-i18n="key_submit_image">Images</button>
+        <button type="submit" class="btn-primary" data-dest="chat" data-i18n="key_submit_chat">Chat</button>
       </div>
     </form>
   </div>
@@ -179,8 +58,8 @@
     toggleBtn.addEventListener('click', () => {
       const isPassword = input.type === 'password';
       input.type = isPassword ? 'text' : 'password';
-      iconShow.style.display = isPassword ? 'none' : '';
-      iconHide.style.display = isPassword ? '' : 'none';
+      iconShow.toggleAttribute('hidden', isPassword);
+      iconHide.toggleAttribute('hidden', !isPassword);
     });
 
     let chosenDest = 'image';
