@@ -35,9 +35,6 @@ const newChatBtn   = document.getElementById('btn-new-chat');
 const chatListEl   = document.getElementById('chat-list');
 const chatHeadingEl = document.getElementById('chat-heading');
 const downloadBtn  = document.getElementById('btn-download');
-const downloadMenu = document.getElementById('download-menu');
-const downloadTextBtn = document.getElementById('download-text');
-const downloadJsonBtn = document.getElementById('download-json');
 const exportSettingsBtn  = document.getElementById('btn-export-settings');
 const importSettingsBtn  = document.getElementById('btn-import-settings');
 const importSettingsFile = document.getElementById('import-settings-file');
@@ -829,32 +826,21 @@ async function shareOrDownload(filename, content, mimeType) {
   URL.revokeObjectURL(url);
 }
 
-function closeDownloadMenu() {
-  downloadMenu.classList.remove('open');
-  downloadBtn.setAttribute('aria-expanded', 'false');
-}
-
-downloadBtn.addEventListener('click', e => {
-  e.stopPropagation();
-  if (downloadBtn.disabled) return;
-  const open = downloadMenu.classList.toggle('open');
-  downloadBtn.setAttribute('aria-expanded', String(open));
-});
-
-document.addEventListener('click', e => {
-  if (!downloadMenu.contains(e.target) && e.target !== downloadBtn) closeDownloadMenu();
-});
-
-downloadTextBtn.addEventListener('click', () => {
-  closeDownloadMenu();
+function downloadChatText() {
   const chat = chats.find(c => c.id === currentChatId);
   shareOrDownload(`${slugify(chat?.title)}.txt`, buildTextExport(), 'text/plain');
-});
+}
 
-downloadJsonBtn.addEventListener('click', () => {
-  closeDownloadMenu();
+// JSON export is not wired to the UI at the moment (the download button
+// exports plain text directly), but is kept for future use.
+function downloadChatJson() {
   const chat = chats.find(c => c.id === currentChatId);
   shareOrDownload(`${slugify(chat?.title)}.json`, buildJsonExport(), 'application/json');
+}
+
+downloadBtn.addEventListener('click', () => {
+  if (downloadBtn.disabled) return;
+  downloadChatText();
 });
 
 // ─── Settings export / import ────────────────────────────────────────────────

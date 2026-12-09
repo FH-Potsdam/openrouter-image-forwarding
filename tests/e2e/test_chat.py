@@ -360,10 +360,9 @@ def test_download_json(chat, tmp_path):
     chat.fill("#chat-system-role", "Be nice.")
     send(chat, "Export me")
     expect(assistant_bubbles(chat)).to_have_count(1)
-    chat.click("#btn-download")
-    expect(chat.locator("#download-menu")).to_have_class("download-menu open")
+    # JSON export has no UI entry point; call the kept function directly.
     with chat.expect_download() as dl:
-        chat.click("#download-json")
+        chat.evaluate("downloadChatJson()")
     assert dl.value.suggested_filename == "export-me.json"
     data = json.loads(open(dl.value.path()).read())
     assert data["title"] == "Export me"
@@ -380,24 +379,14 @@ def test_download_json(chat, tmp_path):
 def test_download_text(chat):
     send(chat, "Export text")
     expect(assistant_bubbles(chat)).to_have_count(1)
-    chat.click("#btn-download")
     with chat.expect_download() as dl:
-        chat.click("#download-text")
+        chat.click("#btn-download")
     assert dl.value.suggested_filename == "export-text.txt"
     text = open(dl.value.path()).read()
     assert "Human: Export text" in text
     assert "AI: Hello **world**" in text
     assert "Model: openai/gpt-4o" in text
     assert "System prompt: (none)" in text
-
-
-def test_download_menu_closes_on_outside_click(chat):
-    send(chat, "x")
-    expect(assistant_bubbles(chat)).to_have_count(1)
-    chat.click("#btn-download")
-    expect(chat.locator("#download-menu")).to_have_class("download-menu open")
-    chat.click("#messages")
-    expect(chat.locator("#download-menu")).to_have_class("download-menu")
 
 
 # ── Settings export / import ──────────────────────────────────────────────────
