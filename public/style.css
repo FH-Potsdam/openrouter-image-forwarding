@@ -308,7 +308,9 @@ input[type="range"] { accent-color: var(--surface-primary-invert); cursor: point
 .advanced-toggle summary:hover { border-color: var(--stroke-primary); }
 
 .advanced-body {
-  padding: var(--spacing-s) 0 0;
+  padding: var(--spacing-s) var(--spacing-xs);
+  border: var(--border-width-1) solid var(--stroke-light);
+  border-top: none;
   display: flex;
   flex-direction: column;
   gap: var(--spacing-s);
